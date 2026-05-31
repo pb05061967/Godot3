@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<!-- saved from url=(0074)file:///C:/Users/Paolo%20Bravi/Downloads/godot_escape_room_standalone.html -->
+<html lang="it"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Escape Room — Aspettando Godot</title>
+
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg2: #f7f6f2;
+    --bg3: #f0efe9;
+    --text: #1a1a18;
+    --text2: #5a5a56;
+    --text3: #8a8a84;
+    --border: rgba(0,0,0,0.12);
+    --border2: rgba(0,0,0,0.22);
+    --radius: 8px;
+    --radius-lg: 12px;
+    --purple-50: #EEEDFE;
+    --purple-200: #AFA9EC;
+    --purple-400: #7F77DD;
+    --purple-600: #534AB7;
+    --purple-800: #3C3489;
+    --teal-50: #E1F5EE;
+    --teal-400: #1D9E75;
+    --teal-600: #0F6E56;
+    --teal-800: #085041;
+    --coral-50: #FAECE7;
+    --coral-400: #D85A30;
+    --coral-600: #993C1D;
+    --coral-800: #712B13;
+    --amber-50: #FAEEDA;
+    --amber-400: #BA7517;
+    --amber-600: #854F0B;
+    --amber-800: #633806;
+    --gray-50: #F1EFE8;
+    --gray-200: #B4B2A9;
+    --gray-400: #888780;
+    --gray-600: #5F5E5A;
+    --gray-800: #444441;
+    --green-50: #EAF3DE;
+    --green-200: #9FE1CB;
+    --green-400: #5DCAA5;
+    --green-800: #085041;
+    --red-50: #FAECE7;
+    --red-400: #F0997B;
+    --red-800: #712B13;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  .wrap {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 3rem 2.5rem;
+  }
+  .room { display: none; }
+  .room.active { display: block; }
+
+  /* progress */
+  .prog-row { display: flex; align-items: center; gap: 10px; margin-bottom: 1.75rem; }
+  .pdots { display: flex; gap: 5px; }
+  .pdot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--bg3); border: 0.5px solid var(--border2);
+    transition: background .3s;
+  }
+  .pdot.done { background: var(--purple-400); border-color: var(--purple-600); }
+  .pdot.cur  { background: var(--purple-200); border-color: var(--purple-400); }
+  .plbl { font-size: 12px; color: var(--text3); }
+
+  /* keys bar */
+  .kbar { display: none; margin-bottom: 1rem; font-size: 12px; color: var(--text3); }
+  .kbadge {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: var(--amber-50); color: var(--amber-800);
+    font-size: 11px; padding: 2px 8px; border-radius: var(--radius); margin: 2px;
+  }
+
+  /* illustration */
+  .room-illus {
+    width: 100%; height: 130px; border-radius: var(--radius-lg);
+    margin-bottom: 1.25rem; overflow: hidden;
+    border: 0.5px solid var(--border);
+  }
+  .room-illus svg { display: block; }
+
+  /* badge */
+  .rbadge {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; padding: 3px 10px; border-radius: var(--radius);
+    margin-bottom: .55rem;
+  }
+  .rp { background: var(--purple-50); color: var(--purple-800); }
+  .rc { background: var(--coral-50); color: var(--coral-800); }
+  .rt { background: var(--teal-50); color: var(--teal-800); }
+  .ra { background: var(--amber-50); color: var(--amber-800); }
+  .rg { background: var(--gray-50); color: var(--gray-800); }
+
+  .room-title { font-size: 20px; font-weight: 500; color: var(--text); line-height: 1.3; margin-bottom: .4rem; }
+  .room-desc { font-size: 14px; color: var(--text2); line-height: 1.7; margin-bottom: 1rem; }
+
+  /* scene box */
+  .scene {
+    background: var(--bg2); border-radius: var(--radius-lg);
+    padding: 1rem 1.25rem; margin-bottom: 1.25rem;
+    font-size: 14px; color: var(--text2); line-height: 1.7;
+    border-left: 3px solid var(--purple-200);
+  }
+  .scene strong { color: var(--text); font-weight: 500; }
+  .scene em { color: var(--text3); font-style: italic; }
+
+  /* question card */
+  .qcard {
+    background: var(--bg); border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg); padding: 1.1rem 1.25rem;
+    margin-bottom: 1rem;
+  }
+  .qnum { font-size: 11px; font-weight: 500; letter-spacing: .05em; text-transform: uppercase; color: var(--text3); margin-bottom: .4rem; }
+  .qtxt { font-size: 14px; font-weight: 500; color: var(--text); line-height: 1.6; margin-bottom: .9rem; }
+
+  /* options */
+  .opts { display: flex; flex-direction: column; gap: 8px; }
+  .opt {
+    display: flex; align-items: flex-start; gap: 10px;
+    border: 0.5px solid var(--border); border-radius: var(--radius);
+    padding: .65rem .9rem; font-size: 14px; color: var(--text);
+    cursor: pointer; background: var(--bg); text-align: left;
+    line-height: 1.5; transition: border-color .15s, background .15s; width: 100%;
+    font-family: inherit;
+  }
+  .opt:hover:not(:disabled) { border-color: var(--border2); background: var(--bg2); }
+  .opt-arrow {
+    flex-shrink: 0; width: 22px; height: 22px; border-radius: 50%;
+    border: 0.5px solid var(--border2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; color: var(--text3); margin-top: 1px;
+    transition: all .15s;
+  }
+  .opt:hover:not(:disabled) .opt-arrow { background: var(--purple-50); border-color: var(--purple-200); color: var(--purple-800); }
+  .opt.correct { border-color: var(--teal-400); background: var(--teal-50); cursor: default; }
+  .opt.correct .opt-arrow { background: var(--teal-400); border-color: var(--teal-400); color: #fff; }
+  .opt.correct .opt-text { color: var(--teal-800); }
+  .opt.wrong { border-color: var(--coral-400); background: var(--coral-50); cursor: default; }
+  .opt.wrong .opt-arrow { background: var(--coral-400); border-color: var(--coral-400); color: #fff; }
+  .opt.wrong .opt-text { color: var(--coral-800); }
+  .opt.missed { border-color: var(--teal-400); background: var(--teal-50); cursor: default; opacity: .6; }
+  .opt.missed .opt-arrow { background: var(--teal-400); border-color: var(--teal-400); color: #fff; }
+  .opt:disabled { cursor: default; }
+  .opt-text { flex: 1; line-height: 1.5; }
+
+  /* feedback */
+  .fb {
+    border-radius: var(--radius); padding: 1rem 1.1rem;
+    margin-top: .85rem; font-size: 14px; line-height: 1.7; display: none;
+  }
+  .fb.show { display: flex; gap: 12px; align-items: flex-start; }
+  .fb-ok { background: var(--teal-50); border: 0.5px solid var(--green-400); }
+  .fb-no { background: var(--coral-50); border: 0.5px solid var(--red-400); }
+  .fb-icon {
+    flex-shrink: 0; width: 36px; height: 36px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; font-size: 18px;
+  }
+  .fb-ok .fb-icon { background: var(--green-200); color: var(--teal-800); }
+  .fb-no .fb-icon { background: var(--red-400); color: var(--coral-800); }
+  .fb-content { flex: 1; }
+  .fb-head { font-weight: 500; margin-bottom: .3rem; font-size: 14px; }
+  .fb-ok .fb-head { color: var(--teal-800); }
+  .fb-no .fb-head { color: var(--coral-800); }
+  .fb-body { color: var(--text); font-size: 14px; line-height: 1.7; }
+  .fb-extra {
+    margin-top: .6rem; font-size: 13px; color: var(--text2);
+    border-top: 0.5px solid rgba(0,0,0,.08); padding-top: .6rem; line-height: 1.7;
+  }
+
+  /* open answer */
+  .open-area { margin-top: .5rem; }
+  textarea {
+    width: 100%; font-size: 14px; padding: .65rem .9rem;
+    border: 0.5px solid var(--border); border-radius: var(--radius);
+    background: var(--bg); color: var(--text);
+    resize: vertical; min-height: 80px; line-height: 1.6;
+    font-family: inherit; outline: none; transition: border-color .15s;
+  }
+  textarea:focus { border-color: var(--purple-400); }
+  textarea:disabled { background: var(--bg2); }
+
+  .ofb {
+    border-radius: var(--radius); padding: 1rem 1.1rem; margin-top: .85rem;
+    font-size: 14px; line-height: 1.7; display: none; gap: 12px;
+    align-items: flex-start; background: var(--purple-50);
+    border: 0.5px solid var(--purple-200);
+  }
+  .ofb.show { display: flex; }
+  .ofb-icon {
+    flex-shrink: 0; width: 36px; height: 36px; border-radius: 50%;
+    background: var(--purple-200); color: var(--purple-800);
+    display: flex; align-items: center; justify-content: center; font-size: 18px;
+  }
+  .ofb-head { font-weight: 500; color: var(--purple-800); margin-bottom: .3rem; font-size: 14px; }
+  .ofb-body { color: var(--text); font-size: 14px; line-height: 1.7; }
+  .ofb-extra {
+    margin-top: .6rem; font-size: 13px; color: var(--purple-600);
+    border-top: 0.5px solid var(--purple-200); padding-top: .6rem; line-height: 1.7;
+  }
+
+  /* buttons */
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 16px; border: 0.5px solid var(--border2);
+    border-radius: var(--radius); font-size: 14px; cursor: pointer;
+    background: var(--bg); color: var(--text);
+    transition: background .15s; margin-top: .75rem; font-family: inherit;
+  }
+  .btn:hover { background: var(--bg2); }
+  .btn-p { background: var(--purple-50); border-color: var(--purple-200); color: var(--purple-800); }
+  .btn-p:hover { background: var(--purple-200); }
+  .btn:disabled { opacity: .4; cursor: default; }
+
+  /* divider / unlock */
+  .divider { border: none; border-top: 0.5px solid var(--border); margin: 1.25rem 0; }
+  .unlock-row {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; color: var(--text2); margin: .5rem 0;
+  }
+
+  /* score */
+  .score-panel {
+    background: var(--bg); border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg); padding: 1.5rem 1.25rem; text-align: center;
+  }
+  .sbig { font-size: 44px; font-weight: 500; line-height: 1; }
+  .ssub { font-size: 14px; color: var(--text2); margin-top: .3rem; }
+  .sgrid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-top: 1.1rem; }
+  .sc { background: var(--bg2); border-radius: var(--radius); padding: .7rem; text-align: center; }
+  .sc .sn { font-size: 20px; font-weight: 500; }
+  .sc .sl { font-size: 12px; color: var(--text3); margin-top: 2px; }
+  .smsg { font-size: 14px; line-height: 1.6; margin-top: 1rem; }
+  .final-keys { display: flex; flex-wrap: wrap; gap: 5px; margin-top: .6rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- progress -->
+<div class="prog-row">
+  <div class="pdots" id="pdots"><div class="pdot cur" id="pd1"></div><div class="pdot" id="pd2"></div><div class="pdot" id="pd3"></div><div class="pdot" id="pd4"></div><div class="pdot" id="pd5"></div></div>
+  <span class="plbl" id="plbl">Stanza 1 di 5</span>
+</div>
+<div class="kbar" id="kbar">Chiavi trovate: <span id="kdisp"></span></div>
+
+<!-- ═══════════ STANZA 1 ═══════════ -->
+<div id="room-1" class="room active">
+  <div class="room-illus">
+    <svg viewBox="0 0 680 130" xmlns="http://www.w3.org/2000/svg" width="100%" height="130">
+      <rect width="680" height="130" fill="#F1EFE8"></rect>
+      <rect x="0" y="102" width="680" height="28" fill="#D3D1C7"></rect>
+      <rect x="325" y="50" width="18" height="54" fill="#888780"></rect>
+      <line x1="334" y1="55" x2="290" y2="28" stroke="#888780" stroke-width="3"></line>
+      <line x1="334" y1="65" x2="378" y2="36" stroke="#888780" stroke-width="3"></line>
+      <line x1="334" y1="75" x2="284" y2="62" stroke="#888780" stroke-width="2.5"></line>
+      <line x1="334" y1="80" x2="382" y2="70" stroke="#888780" stroke-width="2.5"></line>
+      <line x1="334" y1="58" x2="344" y2="20" stroke="#888780" stroke-width="2.5"></line>
+      <circle cx="175" cy="82" r="13" fill="#B4B2A9"></circle>
+      <circle cx="175" cy="68" r="9" fill="#B4B2A9"></circle>
+      <rect cx="175" y="93" x="169" width="12" height="10" fill="#B4B2A9"></rect>
+      <circle cx="500" cy="82" r="13" fill="#B4B2A9"></circle>
+      <circle cx="500" cy="68" r="9" fill="#B4B2A9"></circle>
+      <rect x="494" y="93" width="12" height="10" fill="#B4B2A9"></rect>
+      <text x="340" y="122" text-anchor="middle" font-size="10" fill="#5F5E5A" font-family="sans-serif">«Un luogo di campagna con un albero. Sera.»</text>
+    </svg>
+  </div>
+  <div class="rbadge rp"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><path d="M13 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"></path><path d="M8 8l4 4-4 4"></path><line x1="3" y1="12" x2="12" y2="12"></line></svg> stanza 1</div>
+  <div class="room-title">La strada. L'albero. L'attesa.</div>
+  <div class="room-desc">Entri in una stanza quasi vuota. Sul fondo: un albero spoglio, una luce grigia. Due figure aspettano. Rispondi a tre domande per trovare la prima chiave.</div>
+  <div class="scene">
+    <strong>Scena di apertura.</strong> «Un luogo di campagna con un albero. Sera.» — È tutto ciò che Beckett scrive nelle didascalie. Nessun nome di città, nessuna data. Estragone e Vladimiro aspettano qualcuno che si chiama Godot.
+  </div>
+  <div class="qcard" id="r1q1">
+    <div class="qnum">Domanda 1</div>
+    <div class="qtxt">Perché la scena quasi vuota — solo un albero e due uomini — è una scelta significativa e non una semplice economia di mezzi?</div>
+    <div class="opts">
+      <button class="opt" onclick="mc(&#39;r1q1&#39;,0,false)"><span class="opt-arrow"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><polyline points="9 18 15 12 9 6"></polyline></svg></span><span class="opt-text">Beckett non aveva budget per un allestimento più ricco</span></button>
+      <button class="opt" onclick="mc(&#39;r1q1&#39;,1,true)"><span class="opt-arrow"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><polyline points="9 18 15 12 9 6"></polyline></svg></span><span class="opt-text">Il vuoto scenico è il correlativo visivo del vuoto esistenziale — l'assenza di contesto rispecchia l'assenza di senso</span></button>
+      <button class="opt" onclick="mc(&#39;r1q1&#39;,2,false)"><span class="opt-arrow"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><polyline points="9 18 15 12 9 6"></polyline></svg></span><span class="opt-text">Il minimalismo era semplicemente la moda teatrale degli anni '50</span></button>
+      <button class="opt" onclick="mc(&#39;r1q1&#39;,3,false)"><span class="opt-arrow"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><polyline points="9 18 15 12 9 6"></polyline></svg></span><span class="opt-text">Beckett voleva che il pubblico si concentrasse solo sui dialoghi</span></button>
+    </div>
+    <div class="fb" id="fb-r1q1"><div class="fb-icon" id="fbi-r1q1"></div><div class="fb-content"><div class="fb-head" id="fbh-r1q1"></div><div class="fb-body" id="fbb-r1q1"></div><div class="fb-extra" id="fbe-r1q1" style="display:none"></div></div></div>
+  </div>
+  <div class="qcard" id="r1q2">
+    <div class="qnum">Domanda 2</div>
+    <div class="qtxt">Nel secondo atto l'albero spoglio ha qualche foglia. Cosa suggerisce questa variazione minima?</div>
+    <div class="opts">
+      <button class="opt" onclick="mc(&#39;r1q2&#39;,0,false)"><span class="opt-arrow"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><polyline points="9 18 15 12 9 6"></polyline></svg></span><span class="opt-text">Il tempo è passato e la natura segue il suo corso normale</span></button>
+      <button class="opt" onclick="mc(&#39;r1q2&#39;,1,false)"><span class="opt-arrow"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><polyline points="9 18 15 12 9 6"></polyline></svg></span><span class="opt-text">Godot ha mandato un segnale: arriverà presto</span></button>
+      <button class="opt" onclick="mc(&#39;r1q2&#39;,2,true)"><span class="opt-arrow"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><polyline points="9 18 15 12 9 6"></polyline></svg></span><span class="opt-text">Il tempo scorre ma cambia quasi nulla — la variazione è impercettibile, come la vita dei personaggi</span></button>
+      <button class="opt" onclick="mc(&#39;r1q2&#39;,3,false)"><span class="opt-arrow"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><polyline points="9 18 15 12 9 6"></polyline></svg></span><span class="opt-text">Le foglie simboleggiano la speranza che finalmente si realizzerà</span></button>
+    </div>
+    <div class="fb" id="fb-r1q2"><div class="fb-icon" id="fbi-r1q2"></div><div class="fb-content"><div class="fb-head" id="fbh-r1q2"></div><div class="fb-body" id="fbb-r1q2"></div><div class="fb-extra" id="fbe-r1q2" style="display:none"></div></div></div>
+  </div>
+  <div class="qcard" id="r1q3">
+    <div class="qnum">Domanda 3 — risposta aperta</div>
+    <div class="qtxt">Beckett scrisse il testo in francese, non nella sua lingua madre (l'inglese). Perché questa scelta ha senso per l'opera?</div>
+    <div class="open-area">
+      <textarea id="inp-r1q3" placeholder="Scrivi la tua riflessione..."></textarea>
+      <button class="btn btn-p" onclick="open_ans(&#39;r1q3&#39;)"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><line x1="10" y1="14" x2="21" y2="3"></line><path d="M21 3L14.5 21a.55.55 0 0 1-1 0L10 14 3 10.5a.55.55 0 0 1 0-1L21 3"></path></svg> Rivela il feedback</button>
+    </div>
+    <div class="ofb" id="ofb-r1q3"><div class="ofb-icon"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><path d="M3 12h1m8-9v1m8 8h1m-15.4-6.4.7.7m12.1-.7-.7.7M9 16a5 5 0 1 1 6 0 3.5 3.5 0 0 0-1 3 2 2 0 0 1-4 0 3.5 3.5 0 0 0-1-3"></path><line x1="9.7" y1="17" x2="14.3" y2="17"></line></svg></div><div><div class="ofb-head">Riflessione guidata</div><div class="ofb-body">Scrivere in francese costringeva Beckett a una sobrietà maggiore: meno retorica, meno automatismi della lingua madre. Il risultato è una prosa scarnita, quasi brutale. Beckett disse di aver scritto in francese «pour écrire sans style» — per scrivere senza stile. Paradossalmente, quella rinuncia è diventata il suo stile più riconoscibile.</div><div class="ofb-extra">Beckett tradusse il testo in inglese da solo, creando due versioni originali. Le differenze sono sottili ma reali — gli studiosi le confrontano come due opere distinte dello stesso autore.</div></div></div>
+  </div>
+  <div id="ul-1" style="display:none">
+    <div class="divider"></div>
+    <div class="unlock-row"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><circle cx="8" cy="15" r="4"></circle><line x1="10.85" y1="12.15" x2="19" y2="4"></line><line x1="18" y1="5" x2="20" y2="7"></line><line x1="15" y1="8" x2="17" y2="10"></line></svg>&nbsp;Chiave trovata: <strong style="margin-left:4px">La Scena Vuota</strong></div>
+    <button class="btn btn-p" onclick="goRoom(2)"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><polyline points="9 18 15 12 9 6"></polyline></svg> Stanza successiva</button>
+  </div>
+</div>
+
+<!-- ═══════════ STANZA 2 ═══════════ -->
+<div id="room-2" class="room">
+  <div class="room-illus">
+    <svg viewBox="0 0 680 130" xmlns="http://www.w3.org/2000/svg" width="100%" height="130">
+      <rect width="680" height="130" fill="#FAECE7"></rect>
+      <rect x="0" y="106" width="680" height="24" fill="#F5C4B3"></rect>
+      <circle cx="410" cy="46" r="17" fill="#D85A30"></circle>
+      <rect x="399" y="62" width="22" height="38" fill="#D85A30"></rect>
+      <rect x="397" y="68" width="26" height="5" fill="#993C1D"></rect>
+      <circle cx="230" cy="50" r="14" fill="#F0997B"></circle>
+      <rect x="218" y="63" width="24" height="32" fill="#F0997B"></rect>
+      <rect x="224" y="95" width="12" height="11" fill="#F0997B"></rect>
+      <line x1="254" y1="74" x2="396" y2="74" stroke="#712B13" stroke-width="2.5"></line>
+      <text x="340" y="122" text-anchor="middle" font-size="10" fill="#712B13" font-family="sans-serif">Pozzo e Lucky — la corda che non si scioglie mai</text>
+    </svg>
+  </div>
+  <div class="rbadge rc"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><path d="M10 14a3.5 3.5 0 0 0 5 0l3-3a3.5 3.5 0 0 0-5-5l-1.5 1.5"></path><path d="M14 10a3.5 3.5 0 0 0-5 0l-3 3a3.5 3.5 0 0 0 5 5l1.5-1.5"></path></svg> stanza 2</div>
+  <div class="room-title">Il padrone e lo schiavo</div>
+  <div class="room-desc">Sul pavimento trovi una corda. Un uomo tiene l'altro al guinzaglio. Capisci chi sono Pozzo e Lucky per trovare la chiave.</div>
+  <div class="scene">
+    <strong>Scena.</strong> Pozzo entra trascinando Lucky con una lunga corda. Lucky porta le valigie, lo sgabello, il cesto del picnic. Pozzo mangia e beve. Lucky aspetta in piedi. Quando Pozzo gli ordina di «pensare», Lucky pronuncia un monologo delirante di tre minuti — il più lungo della pièce.
+  </div>
+  <div class="qcard" id="r2q1">
+    <div class="qnum">Domanda 4</div>
+    <div class="qtxt">Il monologo di Lucky è caotico, pieno di ripetizioni e frasi interrotte. Cosa comunica questa forma?</div>
+    <div class="opts">
+      <button class="opt" onclick="mc(&#39;r2q1&#39;,0,false)"><span class="opt-arrow"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><polyline points="9 18 15 12 9 6"></polyline></svg></span><span class="opt-text">Lucky è semplicemente pazzo — il monologo non ha significato</span></button>
+      <button class="opt" onclick="mc(&#39;r2q1&#39;,1,true)"><span class="opt-arrow"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><polyline points="9 18 15 12 9 6"></polyline></svg></span><span class="opt-text">Il pensiero umano, privato di libertà e dignità, si riduce a frammenti incapaci di costruire senso</span></button>
+      <button class="opt" onclick="mc(&#39;r2q1&#39;,2,false)"><span class="opt-arrow"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><polyline points="9 18 15 12 9 6"></polyline></svg></span><span class="opt-text">Lucky è più intelligente di Pozzo ma non riesce a esprimersi</span></button>
+      <button class="opt" onclick="mc(&#39;r2q1&#39;,3,false)"><span class="opt-arrow"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><polyline points="9 18 15 12 9 6"></polyline></svg></span><span class="opt-text">È solo una parodia del linguaggio filosofico accademico</span></button>
+    </div>
+    <div class="fb" id="fb-r2q1"><div class="fb-icon" id="fbi-r2q1"></div><div class="fb-content"><div class="fb-head" id="fbh-r2q1"></div><div class="fb-body" id="fbb-r2q1"></div><div class="fb-extra" id="fbe-r2q1" style="display:none"></div></div></div>
+  </div>
+  <div class="qcard" id="r2q2">
+    <div class="qnum">Domanda 5</div>
+    <div class="qtxt">Nel secondo atto Pozzo è cieco e Lucky muto. Come cambia il significato della loro relazione?</div>
+    <div class="opts">
+      <button class="opt" onclick="mc(&#39;r2q2&#39;,0,false)"><span class="opt-arrow"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><polyline points="9 18 15 12 9 6"></polyline></svg></span><span class="opt-text">La relazione si rovescia: ora è Lucky a dominare Pozzo</span></button>
+      <button class="opt" onclick="mc(&#39;r2q2&#39;,1,false)"><span class="opt-arrow"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><polyline points="9 18 15 12 9 6"></polyline></svg></span><span class="opt-text">I due si separano — la liberazione è finalmente possibile</span></button>
+      <button class="opt" onclick="mc(&#39;r2q2&#39;,2,true)"><span class="opt-arrow"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><polyline points="9 18 15 12 9 6"></polyline></svg></span><span class="opt-text">La dipendenza si approfondisce: entrambi menomati ma ancora legati — la corda rimane</span></button>
+      <button class="opt" onclick="mc(&#39;r2q2&#39;,3,false)"><span class="opt-arrow"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><polyline points="9 18 15 12 9 6"></polyline></svg></span><span class="opt-text">È solo un espediente drammatico per accelerare il finale</span></button>
+    </div>
+    <div class="fb" id="fb-r2q2"><div class="fb-icon" id="fbi-r2q2"></div><div class="fb-content"><div class="fb-head" id="fbh-r2q2"></div><div class="fb-body" id="fbb-r2q2"></div><div class="fb-extra" id="fbe-r2q2" style="display:none"></div></div></div>
+  </div>
+  <div class="qcard" id="r2q3">
+    <div class="qnum">Domanda 6 — risposta aperta</div>
+    <div class="qtxt">Molti critici leggono Pozzo e Lucky come allegoria del rapporto tra chi detiene il potere e chi subisce il lavoro. Questa lettura esaurisce il significato della coppia?</div>
+    <div class="open-area">
+      <textarea id="inp-r2q3" placeholder="Scrivi la tua analisi..."></textarea>
+      <button class="btn btn-p" onclick="open_ans(&#39;r2q3&#39;)"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><line x1="10" y1="14" x2="21" y2="3"></line><path d="M21 3L14.5 21a.55.55 0 0 1-1 0L10 14 3 10.5a.55.55 0 0 1 0-1L21 3"></path></svg> Rivela il feedback</button>
+    </div>
+    <div class="ofb" id="ofb-r2q3"><div class="ofb-icon"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><path d="M3 12h1m8-9v1m8 8h1m-15.4-6.4.7.7m12.1-.7-.7.7M9 16a5 5 0 1 1 6 0 3.5 3.5 0 0 0-1 3 2 2 0 0 1-4 0 3.5 3.5 0 0 0-1-3"></path><line x1="9.7" y1="17" x2="14.3" y2="17"></line></svg></div><div><div class="ofb-head">Riflessione guidata</div><div class="ofb-body">La lettura marxista (Pozzo = borghesia, Lucky = proletariato) è suggestiva ma parziale. Beckett rifiutò sempre le chiavi univoche. La coppia funziona anche come dipendenza psicologica, come corpo e mente, come colonizzatore e colonizzato. La forza del testo sta nell'impossibilità di ridurlo a una sola interpretazione.</div><div class="ofb-extra">Il nome «Lucky» — fortunato — è una delle ironie più crudeli: Lucky un tempo sapeva danzare, pensare, recitare. Pozzo ce lo ricorda quasi con nostalgia.</div></div></div>
+  </div>
+  <div id="ul-2" style="display:none">
+    <div class="divider"></div>
+    <div class="unlock-row"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><circle cx="8" cy="15" r="4"></circle><line x1="10.85" y1="12.15" x2="19" y2="4"></line><line x1="18" y1="5" x2="20" y2="7"></line><line x1="15" y1="8" x2="17" y2="10"></line></svg>&nbsp;Chiave trovata: <strong style="margin-left:4px">La Corda</strong></div>
+    <button class="btn btn-p" onclick="goRoom(3)"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><polyline points="9 18 15 12 9 6"></polyline></svg> Stanza successiva</button>
+  </div>
+</div>
+
+<!-- ═══════════ STANZA 3 ═══════════ -->
+<div id="room-3" class="room">
+  <div class="room-illus">
+    <svg viewBox="0 0 680 130" xmlns="http://www.w3.org/2000/svg" width="100%" height="130">
+      <rect width="680" height="130" fill="#E1F5EE"></rect>
+      <rect x="0" y="108" width="680" height="22" fill="#9FE1CB"></rect>
+      <rect x="70" y="28" width="170" height="52" rx="8" fill="#fff" stroke="#5DCAA5" stroke-width="1"></rect>
+      <text x="155" y="52" text-anchor="middle" font-size="11" fill="#085041" font-family="sans-serif">Andiamo.</text>
+      <text x="155" y="68" text-anchor="middle" font-size="11" fill="#085041" font-family="sans-serif">Non possiamo.</text>
+      <polygon points="242,52 260,47 260,57" fill="#1D9E75"></polygon>
+      <rect x="260" y="18" width="170" height="52" rx="8" fill="#fff" stroke="#5DCAA5" stroke-width="1"></rect>
+      <text x="345" y="40" text-anchor="middle" font-size="11" fill="#085041" font-family="sans-serif">Perché no?</text>
+      <text x="345" y="56" text-anchor="middle" font-size="11" fill="#085041" font-family="sans-serif">Aspettiamo Godot.</text>
+      <polygon points="432,40 450,35 450,45" fill="#1D9E75"></polygon>
+      <rect x="450" y="28" width="160" height="52" rx="8" fill="#fff" stroke="#5DCAA5" stroke-width="1"></rect>
+      <text x="530" y="52" text-anchor="middle" font-size="11" fill="#085041" font-family="sans-serif">Già.</text>
+      <text x="530" y="68" text-anchor="middle" font-size="11" fill="#085041" font-family="sans-serif" font-style="italic">(silenzio)</text>
+      <path d="M612,52 Q650,52 650,88 Q650,112 70,112 Q50,112 50,92 Q50,72 70,62" fill="none" stroke="#1D9E75" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrowTeal)"></path>
+      <defs><marker id="arrowTeal" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#1D9E75"></path></marker></defs>
+      <text x="340" y="124" text-anchor="middle" font-size="10" fill="#085041" font-family="sans-serif">Il dialogo circolare — sempre lo stesso giro, nessuna uscita</text>
+    </svg>
+  </div>
+  <div class="rbadge rt"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><path d="M3 20l1.3-3.9C1.976 14.663 2.1 11.017 4.16 8.394a9 9 0 1 1 15.84 8.49L21 20l-4.012-1.003A9.01 9.01 0 0 1 12 20.95 9 9 0 0 1 3 20z"></path></svg> stanza 3</div>
+  <div class="room-title">Le parole che non servono</div>
+  <div class="room-desc">Le pareti sono coperte di dialoghi. Alcune frasi si ripetono. Il linguaggio in questa stanza non spiega nulla — ma dice tutto.</div>
+  <div class="scene">
+    ESTRAGONE: Andiamocene.<br>
+    VLADIMIRO: Non possiamo.<br>
+    ESTRAGONE: Perché no?<br>
+    VLADIMIRO: Aspettiamo Godot.<br>
+    <em>(Silenzio)</em><br>
+    ESTRAGONE: Già.<br><br>
+    Questa sequenza — o varianti di essa — si ripete più volte in entrambi gli atti.
+  </div>
+  <div class="qcard" id="r3q1">
+    <div class="qnum">Domanda 7</div>
+    <div class="qtxt">Il dialogo circolare è una caratteristica del Teatro dell'Assurdo. Quale funzione ha in scena?</div>
+    <div class="opts">
+      <button class="opt" onclick="mc(&#39;r3q1&#39;,0,false)"><span class="opt-arrow"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><polyline points="9 18 15 12 9 6"></polyline></svg></span><span class="opt-text">Beckett dimenticò di scrivere altri dialoghi e riciclò le stesse battute</span></button>
+      <button class="opt" onclick="mc(&#39;r3q1&#39;,1,false)"><span class="opt-arrow"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><polyline points="9 18 15 12 9 6"></polyline></svg></span><span class="opt-text">La ripetizione serve a far memorizzare le battute chiave al pubblico</span></button>
+      <button class="opt" onclick="mc(&#39;r3q1&#39;,2,true)"><span class="opt-arrow"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><polyline points="9 18 15 12 9 6"></polyline></svg></span><span class="opt-text">La circolarità mima il tempo che non avanza — il linguaggio gira su se stesso senza progredire</span></button>
+      <button class="opt" onclick="mc(&#39;r3q1&#39;,3,false)"><span class="opt-arrow"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><polyline points="9 18 15 12 9 6"></polyline></svg></span><span class="opt-text">Le ripetizioni mostrano che i personaggi hanno problemi di memoria</span></button>
+    </div>
+    <div class="fb" id="fb-r3q1"><div class="fb-icon" id="fbi-r3q1"></div><div class="fb-content"><div class="fb-head" id="fbh-r3q1"></div><div class="fb-body" id="fbb-r3q1"></div><div class="fb-extra" id="fbe-r3q1" style="display:none"></div></div></div>
+  </div>
+  <div class="qcard" id="r3q2">
+    <div class="qnum">Domanda 8</div>
+    <div class="qtxt">Estragone e Vladimiro usano il linguaggio per «passare il tempo». In che senso questo è tragico?</div>
+    <div class="opts">
+      <button class="opt" onclick="mc(&#39;r3q2&#39;,0,false)"><span class="opt-arrow"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><polyline points="9 18 15 12 9 6"></polyline></svg></span><span class="opt-text">È tragico perché parlare è faticoso e i personaggi si esauriscono</span></button>
+      <button class="opt" onclick="mc(&#39;r3q2&#39;,1,true)"><span class="opt-arrow"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><polyline points="9 18 15 12 9 6"></polyline></svg></span><span class="opt-text">Il linguaggio, che dovrebbe costruire senso, viene ridotto a passatempo — rivela la sua incapacità di colmare il vuoto</span></button>
+      <button class="opt" onclick="mc(&#39;r3q2&#39;,2,false)"><span class="opt-arrow"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><polyline points="9 18 15 12 9 6"></polyline></svg></span><span class="opt-text">È tragico solo in senso comico: si ride e poi ci si vergogna</span></button>
+      <button class="opt" onclick="mc(&#39;r3q2&#39;,3,false)"><span class="opt-arrow"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><polyline points="9 18 15 12 9 6"></polyline></svg></span><span class="opt-text">Non è tragico: il linguaggio come gioco è libertà, non degradazione</span></button>
+    </div>
+    <div class="fb" id="fb-r3q2"><div class="fb-icon" id="fbi-r3q2"></div><div class="fb-content"><div class="fb-head" id="fbh-r3q2"></div><div class="fb-body" id="fbb-r3q2"></div><div class="fb-extra" id="fbe-r3q2" style="display:none"></div></div></div>
+  </div>
+  <div class="qcard" id="r3q3">
+    <div class="qnum">Domanda 9 — risposta aperta</div>
+    <div class="qtxt">Martin Esslin coniò il termine «Teatro dell'Assurdo» includendo Beckett, Ionesco, Pinter. Cosa accomuna questi autori rispetto al linguaggio teatrale tradizionale?</div>
+    <div class="open-area">
+      <textarea id="inp-r3q3" placeholder="Scrivi la tua risposta..."></textarea>
+      <button class="btn btn-p" onclick="open_ans(&#39;r3q3&#39;)"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><line x1="10" y1="14" x2="21" y2="3"></line><path d="M21 3L14.5 21a.55.55 0 0 1-1 0L10 14 3 10.5a.55.55 0 0 1 0-1L21 3"></path></svg> Rivela il feedback</button>
+    </div>
+    <div class="ofb" id="ofb-r3q3"><div class="ofb-icon"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><path d="M3 12h1m8-9v1m8 8h1m-15.4-6.4.7.7m12.1-.7-.7.7M9 16a5 5 0 1 1 6 0 3.5 3.5 0 0 0-1 3 2 2 0 0 1-4 0 3.5 3.5 0 0 0-1-3"></path><line x1="9.7" y1="17" x2="14.3" y2="17"></line></svg></div><div><div class="ofb-head">Riflessione guidata</div><div class="ofb-body">Il teatro tradizionale usa il linguaggio per costruire: esporre psicologia, far avanzare la trama, rivelare informazioni. Nel Teatro dell'Assurdo il linguaggio fa il contrario: cela più che rivela, circola senza avanzare. La forma stessa del dialogo diventa il messaggio: la comunicazione è in crisi.</div><div class="ofb-extra">Esslin pubblicò il saggio nel 1961, nove anni dopo Godot. «Teatro dell'Assurdo» è una categoria inventata a posteriori — Beckett, Ionesco e Pinter non si consideravano parte dello stesso movimento.</div></div></div>
+  </div>
+  <div id="ul-3" style="display:none">
+    <div class="divider"></div>
+    <div class="unlock-row"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><circle cx="8" cy="15" r="4"></circle><line x1="10.85" y1="12.15" x2="19" y2="4"></line><line x1="18" y1="5" x2="20" y2="7"></line><line x1="15" y1="8" x2="17" y2="10"></line></svg>&nbsp;Chiave trovata: <strong style="margin-left:4px">Il Silenzio</strong></div>
+    <button class="btn btn-p" onclick="goRoom(4)"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><polyline points="9 18 15 12 9 6"></polyline></svg> Stanza successiva</button>
+  </div>
+</div>
+
+<!-- ═══════════ STANZA 4 ═══════════ -->
+<div id="room-4" class="room">
+  <div class="room-illus">
+    <svg viewBox="0 0 680 130" xmlns="http://www.w3.org/2000/svg" width="100%" height="130">
+      <rect width="680" height="130" fill="#FAEEDA"></rect>
+      <rect x="0" y="108" width="680" height="22" fill="#FAC775"></rect>
+      <rect x="255" y="22" width="170" height="68" rx="10" fill="#fff" stroke="#EF9F27" stroke-width="1.5"></rect>
+      <text x="340" y="56" text-anchor="middle" font-size="32" fill="#EF9F27" font-family="sans-serif" font-weight="500">?</text>
+      <text x="340" y="78" text-anchor="middle" font-size="11" fill="#633806" font-family="sans-serif">Godot</text>
+      <line x1="180" y1="55" x2="253" y2="55" stroke="#BA7517" stroke-width="1.5" stroke-dasharray="5,3"></line>
+      <text x="150" y="40" text-anchor="middle" font-size="10" fill="#633806" font-family="sans-serif">Dio?</text>
+      <text x="150" y="56" text-anchor="middle" font-size="10" fill="#633806" font-family="sans-serif">La morte?</text>
+      <text x="150" y="72" text-anchor="middle" font-size="10" fill="#633806" font-family="sans-serif">Il senso?</text>
+      <line x1="500" y1="55" x2="427" y2="55" stroke="#BA7517" stroke-width="1.5" stroke-dasharray="5,3"></line>
+      <text x="530" y="40" text-anchor="middle" font-size="10" fill="#633806" font-family="sans-serif">L'amore?</text>
+      <text x="530" y="56" text-anchor="middle" font-size="10" fill="#633806" font-family="sans-serif">Il successo?</text>
+      <text x="530" y="72" text-anchor="middle" font-size="10" fill="#633806" font-family="sans-serif">La salvezza?</text>
+      <text x="340" y="124" text-anchor="middle" font-size="10" fill="#633806" font-family="sans-serif">«Se lo sapessi, lo avrei detto nel testo.» — Beckett</text>
+    </svg>
+  </div>
+  <div class="rbadge ra"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><path d="M8 8a3.5 3 0 0 1 3.5-3H12a3.5 3.5 0 0 1 3.5 3.5 3.5 3.5 0 0 1-3.5 3.5 1 1 0 0 0-1 1v1"></path><line x1="12" y1="17" x2="12" y2="17.01"></line></svg> stanza 4</div>
+  <div class="room-title">Chi è Godot?</div>
+  <div class="room-desc">Al centro della stanza c'è una porta. La chiave non si trova — e forse non è mai esistita. Devi affrontare la domanda che nessun critico ha risolto.</div>
+  <div class="scene">
+    <strong>Da un'intervista.</strong> Quando il regista Alan Schneider chiese a Beckett «Chi è Godot?», Beckett rispose: «Se lo sapessi, lo avrei detto nel testo.»
+  </div>
+  <div class="qcard" id="r4q1">
+    <div class="qnum">Domanda 10</div>
+    <div class="qtxt">Molti lettori identificano Godot con Dio (God + suffisso francese). Beckett rifiutò sempre questa lettura. Perché potrebbe essere sbagliata — e perché non del tutto?</div>
+    <div class="opts">
+      <button class="opt" onclick="mc(&#39;r4q1&#39;,0,false)"><span class="opt-arrow"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><polyline points="9 18 15 12 9 6"></polyline></svg></span><span class="opt-text">È sbagliata perché Beckett era ateo e non si interessava di religione</span></button>
+      <button class="opt" onclick="mc(&#39;r4q1&#39;,1,false)"><span class="opt-arrow"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><polyline points="9 18 15 12 9 6"></polyline></svg></span><span class="opt-text">È corretta: Godot è sicuramente Dio, e l'opera è una critica alla religione</span></button>
+      <button class="opt" onclick="mc(&#39;r4q1&#39;,2,true)"><span class="opt-arrow"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><polyline points="9 18 15 12 9 6"></polyline></svg></span><span class="opt-text">Ridurre Godot a Dio impoverisce il testo: ma l'eco del nome e l'attesa messianica rendono la lettura religiosa parte del significato, non tutto il significato</span></button>
+      <button class="opt" onclick="mc(&#39;r4q1&#39;,3,false)"><span class="opt-arrow"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><polyline points="9 18 15 12 9 6"></polyline></svg></span><span class="opt-text">Non ha senso chiedersi chi sia Godot: l'opera vuole deliberatamente non avere significato</span></button>
+    </div>
+    <div class="fb" id="fb-r4q1"><div class="fb-icon" id="fbi-r4q1"></div><div class="fb-content"><div class="fb-head" id="fbh-r4q1"></div><div class="fb-body" id="fbb-r4q1"></div><div class="fb-extra" id="fbe-r4q1" style="display:none"></div></div></div>
+  </div>
+  <div class="qcard" id="r4q2">
+    <div class="qnum">Domanda 11</div>
+    <div class="qtxt">Godot non arriva mai. Eppure i protagonisti continuano ad aspettarlo. Cosa rende questa attesa una metafora efficace della condizione umana?</div>
+    <div class="opts">
+      <button class="opt" onclick="mc(&#39;r4q2&#39;,0,false)"><span class="opt-arrow"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><polyline points="9 18 15 12 9 6"></polyline></svg></span><span class="opt-text">Gli esseri umani aspettano sempre qualcosa di concreto: un treno, una lettera</span></button>
+      <button class="opt" onclick="mc(&#39;r4q2&#39;,1,true)"><span class="opt-arrow"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><polyline points="9 18 15 12 9 6"></polyline></svg></span><span class="opt-text">Gli esseri umani strutturano la vita intorno a qualcosa che dà senso al presente — e spesso quell'attesa diventa essa stessa la vita</span></button>
+      <button class="opt" onclick="mc(&#39;r4q2&#39;,2,false)"><span class="opt-arrow"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><polyline points="9 18 15 12 9 6"></polyline></svg></span><span class="opt-text">La metafora funziona solo in un contesto post-bellico: oggi non è più rilevante</span></button>
+      <button class="opt" onclick="mc(&#39;r4q2&#39;,3,false)"><span class="opt-arrow"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><polyline points="9 18 15 12 9 6"></polyline></svg></span><span class="opt-text">Non è una metafora: Beckett descrive letteralmente due vagabondi in attesa di un appuntamento</span></button>
+    </div>
+    <div class="fb" id="fb-r4q2"><div class="fb-icon" id="fbi-r4q2"></div><div class="fb-content"><div class="fb-head" id="fbh-r4q2"></div><div class="fb-body" id="fbb-r4q2"></div><div class="fb-extra" id="fbe-r4q2" style="display:none"></div></div></div>
+  </div>
+  <div class="qcard" id="r4q3">
+    <div class="qnum">Domanda 12 — risposta aperta</div>
+    <div class="qtxt">Nel dibattito avete discusso di «Godot» come simbolo. Quale interpretazione ti ha convinto di più — e quale di meno? Perché?</div>
+    <div class="open-area">
+      <textarea id="inp-r4q3" placeholder="La tua risposta personale..."></textarea>
+      <button class="btn btn-p" onclick="open_ans(&#39;r4q3&#39;)"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><line x1="10" y1="14" x2="21" y2="3"></line><path d="M21 3L14.5 21a.55.55 0 0 1-1 0L10 14 3 10.5a.55.55 0 0 1 0-1L21 3"></path></svg> Rivela il feedback</button>
+    </div>
+    <div class="ofb" id="ofb-r4q3"><div class="ofb-icon"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><path d="M3 12h1m8-9v1m8 8h1m-15.4-6.4.7.7m12.1-.7-.7.7M9 16a5 5 0 1 1 6 0 3.5 3.5 0 0 0-1 3 2 2 0 0 1-4 0 3.5 3.5 0 0 0-1-3"></path><line x1="9.7" y1="17" x2="14.3" y2="17"></line></svg></div><div><div class="ofb-head">Riflessione guidata</div><div class="ofb-body">Non esiste una risposta sbagliata qui — ma esistono risposte più argomentate. Le interpretazioni più ricorrenti: Dio, la morte, il senso dell'esistenza, un'ideologia messianica, la persona amata, il successo. La domanda critica: questa lettura è coerente con tutti gli elementi del testo? La molteplicità delle interpretazioni è un difetto o la forza dell'opera?</div><div class="ofb-extra">Nel 1957 l'opera fu rappresentata al carcere di San Quintino, California. I detenuti la capirono immediatamente. Era la loro vita.</div></div></div>
+  </div>
+  <div id="ul-4" style="display:none">
+    <div class="divider"></div>
+    <div class="unlock-row"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><circle cx="8" cy="15" r="4"></circle><line x1="10.85" y1="12.15" x2="19" y2="4"></line><line x1="18" y1="5" x2="20" y2="7"></line><line x1="15" y1="8" x2="17" y2="10"></line></svg>&nbsp;Chiave trovata: <strong style="margin-left:4px">La Domanda Senza Risposta</strong></div>
+    <button class="btn btn-p" onclick="goRoom(5)"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><polyline points="9 18 15 12 9 6"></polyline></svg> Stanza finale</button>
+  </div>
+</div>
+
+<!-- ═══════════ STANZA 5 ═══════════ -->
+<div id="room-5" class="room">
+  <div class="room-illus">
+    <svg viewBox="0 0 680 130" xmlns="http://www.w3.org/2000/svg" width="100%" height="130">
+      <rect width="680" height="130" fill="#F1EFE8"></rect>
+      <rect x="0" y="108" width="680" height="22" fill="#D3D1C7"></rect>
+      <rect x="210" y="22" width="260" height="72" rx="6" fill="#fff" stroke="#B4B2A9" stroke-width="1"></rect>
+      <text x="340" y="47" text-anchor="middle" font-size="12" fill="#444441" font-family="sans-serif">VLADIMIRO: Allora, andiamo?</text>
+      <text x="340" y="64" text-anchor="middle" font-size="12" fill="#444441" font-family="sans-serif">ESTRAGONE: Sì, andiamo.</text>
+      <rect x="220" y="74" width="240" height="14" rx="3" fill="#F1EFE8"></rect>
+      <text x="340" y="84" text-anchor="middle" font-size="10" fill="#888780" font-family="sans-serif" font-style="italic">(Non si muovono.) Cala il sipario.</text>
+      <circle cx="150" cy="60" r="15" fill="#D3D1C7"></circle>
+      <circle cx="150" cy="46" r="10" fill="#D3D1C7"></circle>
+      <rect x="141" y="74" width="18" height="32" fill="#D3D1C7"></rect>
+      <circle cx="530" cy="60" r="15" fill="#D3D1C7"></circle>
+      <circle cx="530" cy="46" r="10" fill="#D3D1C7"></circle>
+      <rect x="521" y="74" width="18" height="32" fill="#D3D1C7"></rect>
+      <text x="340" y="124" text-anchor="middle" font-size="10" fill="#5F5E5A" font-family="sans-serif">Dicono «andiamo». Non si muovono.</text>
+    </svg>
+  </div>
+  <div class="rbadge rg"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><path d="M13 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"></path><path d="M8 8l-4 4 4 4"></path><line x1="3" y1="12" x2="16" y2="12"></line></svg> stanza finale</div>
+  <div class="room-title">«Andiamo?» — «Sì, andiamo.»</div>
+  <div class="room-desc">Siamo all'ultima stanza. Le ultime due righe dell'opera. Quattro domande — e poi sei libero di uscire. O di restare.</div>
+  <div class="scene">
+    VLADIMIRO: Allora, andiamo?<br>
+    ESTRAGONE: Sì, andiamo.<br>
+    <em>(Non si muovono.)</em><br>
+    Cala il sipario.
+  </div>
+  <div class="qcard" id="r5q1">
+    <div class="qnum">Domanda 13</div>
+    <div class="qtxt">«Sì, andiamo» — e poi non si muovono. Qual è l'effetto di questa didascalia finale?</div>
+    <div class="opts">
+      <button class="opt" onclick="mc(&#39;r5q1&#39;,0,false)"><span class="opt-arrow"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><polyline points="9 18 15 12 9 6"></polyline></svg></span><span class="opt-text">Crea suspense: il pubblico si chiede dove andranno</span></button>
+      <button class="opt" onclick="mc(&#39;r5q1&#39;,1,true)"><span class="opt-arrow"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><polyline points="9 18 15 12 9 6"></polyline></svg></span><span class="opt-text">La contraddizione tra parola e azione cristallizza il tema centrale: il dire non coincide con il fare, la volontà non produce movimento</span></button>
+      <button class="opt" onclick="mc(&#39;r5q1&#39;,2,false)"><span class="opt-arrow"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><polyline points="9 18 15 12 9 6"></polyline></svg></span><span class="opt-text">È una svista di Beckett: intendeva che i personaggi uscissero di scena</span></button>
+      <button class="opt" onclick="mc(&#39;r5q1&#39;,3,false)"><span class="opt-arrow"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><polyline points="9 18 15 12 9 6"></polyline></svg></span><span class="opt-text">Serve a indicare che i due sono paralizzati dalla paura di Godot</span></button>
+    </div>
+    <div class="fb" id="fb-r5q1"><div class="fb-icon" id="fbi-r5q1"></div><div class="fb-content"><div class="fb-head" id="fbh-r5q1"></div><div class="fb-body" id="fbb-r5q1"></div><div class="fb-extra" id="fbe-r5q1" style="display:none"></div></div></div>
+  </div>
+  <div class="qcard" id="r5q2">
+    <div class="qnum">Domanda 14</div>
+    <div class="qtxt">Il finale del secondo atto è quasi identico a quello del primo. Cosa produce questa struttura circolare?</div>
+    <div class="opts">
+      <button class="opt" onclick="mc(&#39;r5q2&#39;,0,false)"><span class="opt-arrow"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><polyline points="9 18 15 12 9 6"></polyline></svg></span><span class="opt-text">Suggerisce che ci sarà un terzo atto in cui qualcosa cambia</span></button>
+      <button class="opt" onclick="mc(&#39;r5q2&#39;,1,false)"><span class="opt-arrow"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><polyline points="9 18 15 12 9 6"></polyline></svg></span><span class="opt-text">È un errore narrativo: il finale dovrebbe essere diverso per soddisfare le aspettative</span></button>
+      <button class="opt" onclick="mc(&#39;r5q2&#39;,2,true)"><span class="opt-arrow"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><polyline points="9 18 15 12 9 6"></polyline></svg></span><span class="opt-text">La struttura ciclica trasforma il tempo teatrale in un tempo senza uscita — il pubblico percepisce che questo potrebbe ripetersi all'infinito</span></button>
+      <button class="opt" onclick="mc(&#39;r5q2&#39;,3,false)"><span class="opt-arrow"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><polyline points="9 18 15 12 9 6"></polyline></svg></span><span class="opt-text">Beckett usava la ripetizione per ragioni musicali: l'opera funziona come una composizione con ritornello</span></button>
+    </div>
+    <div class="fb" id="fb-r5q2"><div class="fb-icon" id="fbi-r5q2"></div><div class="fb-content"><div class="fb-head" id="fbh-r5q2"></div><div class="fb-body" id="fbb-r5q2"></div><div class="fb-extra" id="fbe-r5q2" style="display:none"></div></div></div>
+  </div>
+  <div class="qcard" id="r5q3">
+    <div class="qnum">Domanda 15</div>
+    <div class="qtxt">Vero o falso: Godot è un dramma pessimista perché non offre nessuna via d'uscita e nessun messaggio positivo.</div>
+    <div class="opts">
+      <button class="opt" onclick="mc(&#39;r5q3&#39;,0,false)"><span class="opt-arrow"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><polyline points="9 18 15 12 9 6"></polyline></svg></span><span class="opt-text">Vero: non c'è speranza, non c'è redenzione, non c'è evoluzione dei personaggi</span></button>
+      <button class="opt" onclick="mc(&#39;r5q3&#39;,1,true)"><span class="opt-arrow"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><polyline points="9 18 15 12 9 6"></polyline></svg></span><span class="opt-text">Falso: il fatto stesso che i due continuino ad aspettare, parlare e resistere è una forma di affermazione vitale</span></button>
+    </div>
+    <div class="fb" id="fb-r5q3"><div class="fb-icon" id="fbi-r5q3"></div><div class="fb-content"><div class="fb-head" id="fbh-r5q3"></div><div class="fb-body" id="fbb-r5q3"></div><div class="fb-extra" id="fbe-r5q3" style="display:none"></div></div></div>
+  </div>
+  <div class="qcard" id="r5q4">
+    <div class="qnum">Domanda 16 — risposta finale</div>
+    <div class="qtxt">Dopo tutto il dibattito e questa attività: cos'è — per te — Godot? Non la risposta «giusta». La tua.</div>
+    <div class="open-area">
+      <textarea id="inp-r5q4" placeholder="Scrivi la tua risposta — non esiste una risposta sbagliata."></textarea>
+      <button class="btn btn-p" onclick="open_ans(&#39;r5q4&#39;)"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><line x1="10" y1="14" x2="21" y2="3"></line><path d="M21 3L14.5 21a.55.55 0 0 1-1 0L10 14 3 10.5a.55.55 0 0 1 0-1L21 3"></path></svg> Completa l'escape room</button>
+    </div>
+    <div class="ofb" id="ofb-r5q4"><div class="ofb-icon"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><path d="M13 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"></path><path d="M8 8l-4 4 4 4"></path><line x1="3" y1="12" x2="16" y2="12"></line></svg></div><div><div class="ofb-head">Sei uscito dalla stanza.</div><div class="ofb-body">Qualunque cosa tu abbia scritto — se l'hai scritta davvero, cercando le tue parole — hai fatto esattamente quello che Beckett chiedeva al suo pubblico: sostare nell'incertezza senza risolverla frettolosamente.<br><br>«Non c'è da fare» è la prima battuta dell'opera. Ma i due parlano, pensano, ridono, litigano, si aiutano. Fanno molte cose. Solo non quella che si aspetterebbero di fare.</div><div class="ofb-extra">Beckett vinse il Nobel nel 1969. Non andò a Stoccolma a ritirarlo. Mandò un breve messaggio.</div></div></div>
+  </div>
+  <div id="ul-5" style="display:none">
+    <div class="divider"></div>
+    <button class="btn btn-p" onclick="showFinal()"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><line x1="12" y1="17" x2="12" y2="21"></line><line x1="8" y1="21" x2="16" y2="21"></line><path d="M7 4h10l1 7a5 5 0 0 1-5 5 5 5 0 0 1-5-5z"></path><path d="M5 9H3a2 2 0 0 0 0 4h2"></path><path d="M19 9h2a2 2 0 0 1 0 4h-2"></path></svg> Vedi il riepilogo finale</button>
+  </div>
+</div>
+
+<!-- ═══════════ FINALE ═══════════ -->
+<div id="room-final" class="room">
+  <div class="rbadge rp"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><line x1="12" y1="17" x2="12" y2="21"></line><line x1="8" y1="21" x2="16" y2="21"></line><path d="M7 4h10l1 7a5 5 0 0 1-5 5 5 5 0 0 1-5-5z"></path><path d="M5 9H3a2 2 0 0 0 0 4h2"></path><path d="M19 9h2a2 2 0 0 1 0 4h-2"></path></svg> completato</div>
+  <div class="room-title" style="margin-bottom:1rem">Sei uscito dalla stanza dell'assurdo</div>
+  <div class="score-panel">
+    <div class="sbig" id="fpct">—</div>
+    <div class="ssub" id="fsub">—</div>
+    <div class="sgrid">
+      <div class="sc"><div class="sn" id="fcor">—</div><div class="sl">corrette</div></div>
+      <div class="sc"><div class="sn" id="fopen">5</div><div class="sl">riflessioni</div></div>
+      <div class="sc"><div class="sn" id="fkeys">—</div><div class="sl">chiavi</div></div>
+    </div>
+    <div class="smsg" id="fmsg"></div>
+  </div>
+  <div style="margin-top:1rem">
+    <p style="font-size:13px;color:var(--text3);margin-bottom:.6rem">Chiavi raccolte:</p>
+    <div class="final-keys" id="fkdisp"></div>
+  </div>
+  <div style="margin-top:1.25rem;display:flex;gap:8px;flex-wrap:wrap">
+    <button class="btn" onclick="restart()"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><path d="M20 11A8.1 8.1 0 0 0 4.5 9M4 5v4h4"></path><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4"></path></svg> Ricomincia</button>
+  </div>
+</div>
+
+</div><!-- /wrap -->
+
+<script>
+const NROOMS=5,KEYS=['La Scena Vuota','La Corda','Il Silenzio','La Domanda Senza Risposta','La Libertà'];
+let cur=1,score=0,totalMC=0,keysFound=[],mcDone={},openDone={};
+
+const MC={
+  r1q1:{c:1,ok:'Esatto. Il vuoto scenico non è povertà di mezzi: è poetica. Beckett rimuove tutto il superfluo per isolare l\'essenziale — due esseri umani e il tempo che passa. Il palco spoglio è già un\'affermazione filosofica prima che cada una singola battuta.',no:'Sbagliato. Il minimalismo di Beckett è una scelta estetica e filosofica precisa. La scena vuota è il correlativo visivo del vuoto esistenziale al centro dell\'opera.',ex:'La tradizione teatrale europea aveva costruito scenografie elaborate come segno di serietà. Beckett la rovescia: più si toglie, più emerge l\'essenziale. Questa intuizione influenzerà tutto il teatro del secondo Novecento.'},
+  r1q2:{c:2,ok:'Corretto. Le foglie del secondo atto sono la sola variazione scenica visibile. Minuscola — eppure è l\'unica prova che il tempo sia passato. Il tempo biologico avanza mentre quello esistenziale dei protagonisti resta fermo.',no:'Non esattamente. Le foglie non annunciano Godot né mostrano speranza. Segnalano che il tempo passa — ma così poco da rendere il cambiamento quasi irrilevante.',ex:'In molte produzioni il cambio delle foglie viene enfatizzato con l\'illuminazione o con un momento di silenzio. La scelta registica su questo dettaglio rivela molto dell\'interpretazione complessiva.'},
+  r2q1:{c:1,ok:'Giusto. Il monologo di Lucky contiene lampi di brillantezza — si riconoscono riferimenti filosofici reali — ma non riesce a costruire coerenza. La frammentazione è la forma del degrado.',no:'Sbagliato. Il monologo non è privo di senso: contiene riferimenti riconoscibili alla teologia e alla filosofia. Ma questi frammenti non si uniscono — è il pensiero stesso che si è frantumato sotto il peso della servitù.',ex:'Lucky pensa quando gliene viene dato il permesso. Il «pensiero su ordinazione» — questa è la provocazione di Beckett.'},
+  r2q2:{c:2,ok:'Esatto. Pozzo cieco e Lucky muto sono più dipendenti l\'uno dall\'altro di prima. La corda è ancora lì. Anche nella menomazione, la struttura di potere non crolla — si adatta.',no:'Sbagliato. Nel secondo atto la dipendenza si approfondisce. La struttura della relazione rimane intatta nonostante il deterioramento fisico.',ex:'C\'è una lettura che vede Pozzo e Lucky come due facce della stessa persona: il corpo che comanda e la mente che obbedisce. Nel secondo atto entrambe le facoltà cedono.'},
+  r3q1:{c:2,ok:'Corretto. Il dialogo circolare è la struttura che mima il contenuto: se il tempo non avanza, il linguaggio non avanza. La forma diventa il messaggio.',no:'Sbagliato. La circolarità è una scelta precisa. La ripetizione mima il contenuto — il tempo che non avanza, la vita che gira in tondo.',ex:'Il teatro classico aristotelico era costruito sull\'azione che avanza. Beckett rompe questo contratto: la battuta che segue potrebbe essere la stessa della precedente.'},
+  r3q2:{c:1,ok:'Esatto. Il linguaggio, svuotato della sua funzione di costruire senso, diventa un modo per occupare il tempo vuoto. È una degradazione profonda, anche se spesso comica nella forma.',no:'La risposta più precisa è la seconda. La tragicità sta nello svuotamento del linguaggio come strumento di senso.',ex:'Harold Pinter svilupperà questa intuizione in direzione opposta: nei suoi testi il linguaggio è ancora potente — per nascondere, minacciare, manipolare. In Beckett ha perso anche questa forza.'},
+  r4q1:{c:2,ok:'Esatto. La lettura God+ot è seducente ma parziale. Se Godot fosse solo Dio, l\'opera sarebbe un pamphlet religioso. La grandezza del testo è che Godot può essere Dio, la morte, il senso, la salvezza — tutte le letture sono vere contemporaneamente.',no:'Nessuna risposta è completamente sbagliata, ma la più sfumata è la terza. La lettura religiosa va tenuta come una delle possibilità, non come l\'unica.',ex:'In francese il nome «Godot» non risuona come «God» — è l\'orecchio anglofono che fa il collegamento. Eppure Beckett non ha mai proposto un\'alternativa. Il silenzio sulla questione è parte del testo.'},
+  r4q2:{c:1,ok:'Corretto. L\'attesa è la struttura profonda dell\'esperienza umana: si aspetta la laurea, il lavoro giusto, la persona giusta. Ognuna di queste attese organizza il presente — ma spesso ci accorgiamo tardi che il presente è già passato mentre aspettavamo.',no:'Sbagliato. La metafora dell\'attesa non è legata a un\'epoca specifica — è strutturale all\'esperienza umana.',ex:'Beckett era vicino a Camus, che ne «Il mito di Sisifo» aveva scritto: «Bisogna immaginare Sisifo felice». Entrambi affrontano la stessa domanda — come vivere in un mondo privo di senso garantito.'},
+  r5q1:{c:1,ok:'Esatto. La didascalia finale — «Non si muovono» — è forse la più potente dell\'intera storia del teatro. Le parole dicono «andiamo», il corpo dice «no». Questo scarto è il tema dell\'opera condensato in tre parole.',no:'Sbagliato. La didascalia è perfettamente intenzionale — cristallizza il tema centrale. Non crea suspense: chiude un cerchio.',ex:'«Andiamo lontano da qui» — e restano. «Non parliamo più di questo» — e continuano. Il corpo e le parole dei personaggi operano su piani separati per tutta l\'opera.'},
+  r5q2:{c:2,ok:'Corretto. Chi guarda il secondo atto con la memoria del primo percepisce lo scarto — e quasi niente è cambiato. Il pubblico vive concretamente il senso di un tempo che non avanza.',no:'Sbagliato. La struttura circolare è una scelta deliberata. Il teatro tradizionale promette un finale diverso dall\'inizio: Beckett rompe questa promessa.',ex:'Beckett controllava maniacalmente le produzioni. Quando i registi cambiavano anche piccoli dettagli, protestava o ritirava i diritti. La struttura circolare era inviolabile.'},
+  r5q3:{c:1,ok:'Giusto. I due continuano ad aspettare — e continuare è già resistenza. Parlano, si aiutano, litigano e si riconciliano. C\'è persino umorismo. Non c\'è redenzione, ma c\'è persistenza — e la persistenza ha un suo valore.',no:'Non è così semplice. Beckett non è solo pessimismo: i personaggi resistono, si aiutano, continuano. Il fatto che non ci sia soluzione non significa che non ci sia vita.',ex:'Il sottotitolo è «une pièce en deux actes» — non «tragedia», non «dramma». Pièce è neutro, quasi schivo. Come tutto in Beckett, anche l\'etichetta del genere è tenuta aperta.'}
+};
+
+const MCCOUNT={1:2,2:2,3:2,4:2,5:3},OPENCOUNT={1:1,2:1,3:1,4:1,5:1};
+
+function initDots(){
+  const d=document.getElementById('pdots');d.innerHTML='';
+  for(let i=1;i<=NROOMS;i++){const dot=document.createElement('div');dot.className='pdot'+(i===1?' cur':'');dot.id='pd'+i;d.appendChild(dot);}
+}
+initDots();
+
+function updDots(){
+  for(let i=1;i<=NROOMS;i++){const d=document.getElementById('pd'+i);if(!d)continue;d.className='pdot'+(i<cur?' done':i===cur?' cur':'');}
+  document.getElementById('plbl').textContent='Stanza '+cur+' di '+NROOMS;
+}
+
+function updKeys(){
+  if(!keysFound.length)return;
+  const b=document.getElementById('kbar'),d=document.getElementById('kdisp');
+  b.style.display='block';
+  d.innerHTML=keysFound.map(k=>'<span class="kbadge"><svg xmlns="http://www.w3.org/2000/svg" width="10px" height="10px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><circle cx="8" cy="15" r="4"/><line x1="10.85" y1="12.15" x2="19" y2="4"/><line x1="18" y1="5" x2="20" y2="7"/><line x1="15" y1="8" x2="17" y2="10"/></svg></i>'+k+'</span>').join('');
+}
+
+function mc(qid,idx,isCor){
+  const card=document.getElementById(qid);if(!card)return;
+  const opts=card.querySelectorAll('.opt');
+  opts.forEach(o=>o.disabled=true);
+  const data=MC[qid];if(!data)return;
+  opts[idx].classList.add(isCor?'correct':'wrong');
+  const arrowEl=opts[idx].querySelector('.opt-arrow');
+  if(arrowEl)arrowEl.innerHTML=isCor?'<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><polyline points="20 6 9 17 4 12"/></svg></i>':'<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></i>';
+  if(!isCor){
+    opts[data.c].classList.add('missed');
+    const a2=opts[data.c].querySelector('.opt-arrow');
+    if(a2)a2.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><polyline points="20 6 9 17 4 12"/></svg></i>';
+  }
+  const fb=document.getElementById('fb-'+qid);
+  fb.className='fb show '+(isCor?'fb-ok':'fb-no');
+  const icon=document.getElementById('fbi-'+qid);
+  if(icon)icon.innerHTML=isCor?'<svg xmlns="http://www.w3.org/2000/svg" width="20px" height="20px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><polyline points="20 6 9 17 4 12"/></svg></i>':'<svg xmlns="http://www.w3.org/2000/svg" width="20px" height="20px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></i>';
+  document.getElementById('fbh-'+qid).textContent=isCor?'Corretto':'Non esattamente';
+  document.getElementById('fbb-'+qid).textContent=isCor?data.ok:data.no;
+  const ex=document.getElementById('fbe-'+qid);
+  if(ex&&data.ex){ex.textContent=data.ex;ex.style.display='block';}
+  totalMC++;if(isCor)score++;
+  const room=parseInt(qid.replace('r','').split('q')[0]);
+  if(!mcDone[room])mcDone[room]=0;mcDone[room]++;
+  checkUnlock(room);
+}
+
+function open_ans(qid){
+  const inp=document.getElementById('inp-'+qid);if(!inp)return;
+  if(!inp.value.trim())return;
+  inp.disabled=true;
+  const btn=inp.parentNode.querySelector('.btn');if(btn)btn.disabled=true;
+  const fb=document.getElementById('ofb-'+qid);if(fb)fb.classList.add('show');
+  const room=parseInt(qid.replace('r','').split('q')[0]);
+  if(!openDone[room])openDone[room]=0;openDone[room]++;
+  checkUnlock(room);
+}
+
+function checkUnlock(room){
+  if((mcDone[room]||0)>=MCCOUNT[room]&&(openDone[room]||0)>=OPENCOUNT[room]){
+    const ul=document.getElementById('ul-'+room);if(ul)ul.style.display='block';
+    if(!keysFound.includes(KEYS[room-1]))keysFound.push(KEYS[room-1]);
+    updKeys();
+  }
+}
+
+function goRoom(n){
+  document.getElementById('room-'+cur).classList.remove('active');
+  cur=n;
+  document.getElementById('room-'+n).classList.add('active');
+  updDots();
+  window.scrollTo(0,0);
+}
+
+function showFinal(){
+  document.getElementById('room-5').classList.remove('active');
+  document.getElementById('room-final').classList.add('active');
+  document.getElementById('plbl').textContent='Completato!';
+  for(let i=1;i<=NROOMS;i++){const d=document.getElementById('pd'+i);if(d)d.className='pdot done';}
+  const pct=totalMC>0?Math.round((score/totalMC)*100):0;
+  document.getElementById('fpct').textContent=pct+'%';
+  document.getElementById('fsub').textContent=score+' corrette su '+totalMC+' domande chiuse';
+  document.getElementById('fcor').textContent=score;
+  document.getElementById('fkeys').textContent=keysFound.length;
+  let msg='',mc2='#5a5a56';
+  if(pct>=80){msg='Ottima comprensione del testo e del contesto. Sai muoverti tra analisi letteraria e riflessione filosofica con sicurezza.';mc2='#085041';}
+  else if(pct>=55){msg='Buona base. Alcune sfumature — soprattutto su linguaggio e struttura — meritano un approfondimento ulteriore.';mc2='#633806';}
+  else{msg='Rileggi i feedback: le risposte sbagliate nascondono le chiavi interpretative più importanti dell\'opera.';mc2='#712B13';}
+  const msgEl=document.getElementById('fmsg');msgEl.textContent=msg;msgEl.style.color=mc2;
+  document.getElementById('fkdisp').innerHTML=keysFound.map(k=>'<span class="kbadge"><svg xmlns="http://www.w3.org/2000/svg" width="10px" height="10px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><circle cx="8" cy="15" r="4"/><line x1="10.85" y1="12.15" x2="19" y2="4"/><line x1="18" y1="5" x2="20" y2="7"/><line x1="15" y1="8" x2="17" y2="10"/></svg></i>'+k+'</span>').join('');
+}
+
+function restart(){
+  cur=1;score=0;totalMC=0;keysFound=[];mcDone={};openDone={};
+  document.querySelectorAll('.room').forEach(r=>r.classList.remove('active'));
+  document.getElementById('room-1').classList.add('active');
+  document.getElementById('kbar').style.display='none';
+  document.getElementById('kdisp').innerHTML='';
+  initDots();updDots();
+  document.querySelectorAll('.opt').forEach(o=>{
+    o.disabled=false;o.className='opt';
+    const a=o.querySelector('.opt-arrow');
+    if(a)a.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0"><polyline points="9 18 15 12 9 6"/></svg></i>';
+  });
+  document.querySelectorAll('.fb').forEach(f=>f.className='fb');
+  document.querySelectorAll('.fb-extra').forEach(e=>e.style.display='none');
+  document.querySelectorAll('textarea').forEach(i=>{i.disabled=false;i.value='';});
+  document.querySelectorAll('.ofb').forEach(f=>f.classList.remove('show'));
+  document.querySelectorAll('[id^="ul-"]').forEach(u=>u.style.display='none');
+  document.querySelectorAll('.btn').forEach(b=>b.disabled=false);
+  window.scrollTo(0,0);
+}
+</script>
+
+
+</body></html>
